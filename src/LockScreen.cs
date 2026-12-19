@@ -53,54 +53,62 @@ namespace Widgal
             return said;
         }
 
-        static string Run(bool remove)
+        // The package is added for this user, with no approval; only the certificate needs the administrator, since it
+        // goes to the machine's Trusted People. Removing goes the other way round.
+        public static string Run(bool remove)
         {
             string dir = Path.Combine(Store.Local, "lock");
-            string result = Path.Combine(dir, "result.txt");
             try
             {
                 Directory.CreateDirectory(dir);
-                if (File.Exists(result)) File.Delete(result);
-                var ps = new StringBuilder();
-                ps.Append("$ErrorActionPreference='Stop'; $log=@(); try { ");
+                string cer = Path.Combine(dir, "Widgal.cer"), msix = Path.Combine(dir, "Widgal.msix");
                 if (remove)
                 {
-                    ps.Append("Get-AppxPackage -AllUsers '" + Package + "' | Remove-AppxPackage -AllUsers; ");
-                    ps.Append("Get-ChildItem Cert:\\LocalMachine\\TrustedPeople | Where-Object Subject -eq '" + Cert + "' | Remove-Item; ");
-                    ps.Append("$log += 'removed' ");
+                    string a = Ps("Get-AppxPackage '" + Package + "' | Remove-AppxPackage; if (Get-AppxPackage '" + Package + "') { 'still there' } else { 'ok' }", false);
+                    string c = Ps("Get-ChildItem Cert:\\LocalMachine\\TrustedPeople | Where-Object Subject -eq '" + Cert + "' | Remove-Item; 'ok'", true, true);
+                    installed = null;
+                    Store.Log("lock screen remove: package " + a + ", certificate " + c);
+                    if (a != "ok") return "Not done: the package " + a;
+                    return c == "ok" ? "Removed" : "Removed the widgets; the certificate stays (" + c + ")";
                 }
-                else
-                {
-                    foreach (var name in new[] { "Widgal.msix", "Widgal.cer" })
-                        using (var s = typeof(LockScreen).Assembly.GetManifestResourceStream("lock-" + name))
-                        using (var f = File.Create(Path.Combine(dir, name))) s.CopyTo(f);
-                    ps.Append("if (-not (Get-AppxPackage -AllUsers 'Microsoft.WindowsAppRuntime.1.8')) { $log += 'runtime missing' } else { ");
-                    ps.Append("Import-Certificate -FilePath '" + Path.Combine(dir, "Widgal.cer") + "' -CertStoreLocation Cert:\\LocalMachine\\TrustedPeople | Out-Null; ");
-                    ps.Append("Add-AppxPackage -Path '" + Path.Combine(dir, "Widgal.msix") + "' -ForceUpdateFromAnyVersion; ");
-                    ps.Append("$log += 'installed' } ");
-                }
-                ps.Append("} catch { $log += ('failed: ' + $_.Exception.Message) } ");
-                ps.Append("[IO.File]::WriteAllLines('" + result + "', [string[]]$log)");
-                string encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(ps.ToString()));
-                var psi = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"),
-                    "-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -EncodedCommand " + encoded)
-                { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden };
-                using (var p = Process.Start(psi)) p.WaitForExit(180000);
-                string said = File.Exists(result) ? File.ReadAllText(result).Trim() : "";
-                Store.Log("lock screen: " + (said == "" ? "no approval" : said));
-                if (said == "installed") return "Installed. Add Widgal 1-3 from the lock screen's widget settings.";
-                if (said == "removed") return "Removed";
-                if (said == "runtime missing")
+                if (Ps("if (Get-AppxPackage 'Microsoft.WindowsAppRuntime.1.8') { 'ok' } else { 'missing' }", false) != "ok")
                 {
                     if (MessageBox.Show("The lock screen widgets need Microsoft's free Windows App Runtime 1.8. Open its download page?", "Widgal", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
                         Program.Open(RuntimeLink);
                     return "Needs the Windows App Runtime 1.8";
                 }
-                return said == "" ? "Not done: no administrator approval" : "Not done: " + said;
+                foreach (var name in new[] { "Widgal.msix", "Widgal.cer" })
+                    using (var s = typeof(LockScreen).Assembly.GetManifestResourceStream("lock-" + name))
+                    using (var f = File.Create(Path.Combine(dir, name))) s.CopyTo(f);
+                string trusted = Ps("Import-Certificate -FilePath '" + cer + "' -CertStoreLocation Cert:\\LocalMachine\\TrustedPeople | Out-Null; 'ok'", true, true);
+                if (trusted != "ok") { Store.Log("lock screen: certificate " + trusted); return trusted == "" ? "Not done: no administrator approval" : "Not done: " + trusted; }
+                string added = Ps("Add-AppxPackage -Path '" + msix + "' -ForceUpdateFromAnyVersion; 'ok'", false);
+                installed = null;
+                Store.Log("lock screen install: " + added);
+                return added == "ok" ? "Installed. Add Widgal 1-3 from the lock screen's widget settings." : "Not done: " + added;
             }
-            catch (System.ComponentModel.Win32Exception) { return "Not done: no administrator approval"; }
             catch (Exception e) { Store.Log("lock screen: " + e.Message); return "Not done: " + e.Message; }
-            finally { try { foreach (var f in new[] { "Widgal.msix", "Widgal.cer" }) File.Delete(Path.Combine(dir, f)); } catch { } }
+            finally { try { foreach (var f in new[] { "Widgal.msix", "Widgal.cer", "result.txt" }) File.Delete(Path.Combine(dir, f)); Directory.Delete(dir); } catch { } }
+        }
+
+        // One Windows PowerShell command, hidden; its last line, or why it failed. Elevated: through the administrator's
+        // approval, its answer passed back in a file since an elevated process's output cannot be read.
+        static string Ps(string command, bool elevated, bool quiet = false)
+        {
+            string dir = Path.Combine(Store.Local, "lock"), result = Path.Combine(dir, "result.txt");
+            Directory.CreateDirectory(dir);
+            try { File.Delete(result); } catch { }
+            string body = "$ErrorActionPreference='Stop'; $r = try { " + command + " } catch { 'failed: ' + $_.Exception.Message }; [IO.File]::WriteAllLines('" + result + "', [string[]]@($r | Select-Object -Last 1))";
+            string encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(body));
+            var psi = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"),
+                "-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -EncodedCommand " + encoded) { WindowStyle = ProcessWindowStyle.Hidden };
+            if (elevated) { psi.UseShellExecute = true; psi.Verb = "runas"; }
+            else { psi.UseShellExecute = false; psi.CreateNoWindow = true; }
+            try { using (var p = Process.Start(psi)) p.WaitForExit(180000); }
+            catch (System.ComponentModel.Win32Exception) { return ""; }
+            string said = File.Exists(result) ? File.ReadAllText(result).Trim() : "";
+            try { File.Delete(result); } catch { }
+            return said;
         }
     }
 }

@@ -204,6 +204,8 @@ namespace Widgal
         public const string CliZip = "https://install.speedtest.net/app/cli/ookla-speedtest-1.2.0-win64.zip";
         public const string Eula = "https://www.speedtest.net/about/eula", Privacy = "https://www.speedtest.net/about/privacy";
         public static bool Ready { get { return File.Exists(Exe); } }
+        public static string OoklaDir { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Ookla", "Speedtest CLI"); } }
+        public static bool OoklaMade { get { return File.Exists(Path.Combine(Path.GetDirectoryName(Exe), "ookla-made-by-widgal")); } }
         public static readonly string LogFile = Path.Combine(Store.Dir, "speedtest.jsonl");
 
         public class Result { public string Time = "", Server = "", Isp = "", Url = ""; public long ServerId; public double Down, Up, Ping, Jitter, Loss = -1; }
@@ -292,6 +294,9 @@ namespace Widgal
                         foreach (var e in z.Entries)
                             if (e.Name.Length > 0 && !e.FullName.Contains("..")) System.IO.Compression.ZipFileExtensions.ExtractToFile(e, Path.Combine(dir, e.Name), true);
                     File.Delete(zip);
+                    // Ookla's CLI keeps its accepted license in %APPDATA%\Ookla: noted when Widgal is the one making it, so
+                    // «--uninstall» takes that folder away only then, never another program's.
+                    if (!Directory.Exists(OoklaDir)) File.WriteAllText(Path.Combine(dir, "ookla-made-by-widgal"), "");
                     var psi = new ProcessStartInfo(Exe, "--accept-license --accept-gdpr --version") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
                     using (var p = Process.Start(psi)) { p.StandardOutput.ReadToEnd(); p.WaitForExit(20000); }
                     Store.Log("speedtest: the CLI was downloaded and Ookla's licence accepted by the user");

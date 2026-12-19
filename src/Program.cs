@@ -123,6 +123,31 @@ namespace Widgal
             return log.ToString();
         }
 
+        // «--uninstall»: takes everything Widgal put on this PC away, so nothing is left once Widgal.exe is deleted: the
+        // lock screen package and its certificate (one administrator approval, only when installed), the Start with
+        // Windows entry, its data and downloads, and the Speedtest CLI's own settings when Widgal fetched that CLI.
+        // Widgal must be closed first. The iPhone feed's Worker lives in the user's Cloudflare account, where the user
+        // deletes it.
+        static int Uninstall(bool quiet)
+        {
+            Mutex running;
+            if (Mutex.TryOpenExisting(MutexName, out running)) { running.Dispose(); if (!quiet) MessageBox.Show("Quit Widgal from its tray icon first, then run this again.", "Widgal"); return 2; }
+            if (!quiet && MessageBox.Show("Remove Widgal's settings, data and lock screen widgets from this PC?", "Widgal", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return 1;
+            var left = new List<string>();
+            if (LockScreen.Installed) { string r = LockScreen.Run(true); if (r != "Removed") left.Add("lock screen widgets: " + r); }
+            StartWithWindows(false);
+            bool ookla = Speedtest.OoklaMade;
+            foreach (var dir in new[] { Store.Dir, Store.Local })
+                try { if (Directory.Exists(dir)) Directory.Delete(dir, true); } catch (Exception e) { left.Add(dir + ": " + e.Message); }
+            foreach (var root in new[] { Environment.SpecialFolder.ApplicationData, Environment.SpecialFolder.LocalApplicationData })
+                try { var ib = Path.Combine(Environment.GetFolderPath(root), "IbnKabed"); if (Directory.Exists(ib) && !Directory.EnumerateFileSystemEntries(ib).Any()) Directory.Delete(ib); } catch { }
+            if (ookla)
+                try { if (Directory.Exists(Speedtest.OoklaDir)) Directory.Delete(Speedtest.OoklaDir, true); } catch { }
+            string said = left.Count == 0 ? "Widgal left nothing on this PC. You can delete Widgal.exe now." : "Not everything could go:\n" + string.Join("\n", left);
+            if (!quiet) MessageBox.Show(said, "Widgal"); else Console.WriteLine(said);
+            return left.Count == 0 ? 0 : 1;
+        }
+
         // «--test-read <file>»: reads this PC once, every source, and lists what came; FAIL only for a source that gave
         // nothing at all (a PC without a battery or heat sensor shows those as N/A, which is right).
         static string TestRead()
@@ -157,6 +182,10 @@ namespace Widgal
             if ((rc = test("--test-net", f => Net.Test(f))) >= 0) return rc;
             if ((rc = test("--test-phone", f => PhoneFeed.Test())) >= 0) return rc;
             if ((rc = test("--test-read", f => TestRead())) >= 0) return rc;
+            int lk = Array.IndexOf(args, "--lock");
+            if (lk >= 0 && lk + 1 < args.Length && (args[lk + 1] == "install" || args[lk + 1] == "remove"))
+            { string r = LockScreen.Run(args[lk + 1] == "remove"); Console.WriteLine(r); return r.StartsWith("Installed") || r == "Removed" ? 0 : 1; }
+            if (args.Contains("--uninstall")) return Uninstall(args.Contains("--quiet"));
             int sh = Array.IndexOf(args, "--shots");
             if (sh >= 0 && sh + 1 < args.Length) { Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false); return Shots.Run(args[sh + 1]); }
             SetCurrentProcessExplicitAppUserModelID("IbnKabed.Widgal");

@@ -80,7 +80,16 @@ namespace Widgal
             return f;
         }
 
-        void ShowSettings()
+        // «--shots»: a sheet is drawn to a picture instead of waiting for the user.
+        internal static Action<Form> Capture;
+        void ShowSheet(Form f)
+        {
+            if (Capture == null) { f.ShowDialog(this); return; }
+            f.StartPosition = FormStartPosition.Manual; f.Location = new Point(-4000, -4000);
+            f.Show(); Application.DoEvents(); Capture(f); f.Close();
+        }
+
+        internal void ShowSettings()
         {
             using (var f = Sheet("Settings", 380, 430))
             {
@@ -120,12 +129,12 @@ namespace Widgal
                 about.LinkClicked += (a, b) => Program.Open("https://github.com/ibnkabed/widgal");
                 box.Controls.Add(about, 0, row++);
                 f.Controls.Add(box);
-                f.ShowDialog(this);
+                ShowSheet(f);
             }
         }
 
         // The iPhone widget's setup: the user's own free Cloudflare account keeps the feed, then Claude makes the widget.
-        void ShowPhoneSetup()
+        internal void ShowPhoneSetup()
         {
             using (var f = Sheet("iPhone widget", 440, 400))
             {
@@ -161,7 +170,7 @@ namespace Widgal
                 box.Controls.Add(go, 0, row++);
                 box.Controls.Add(line, 0, row++);
                 f.Controls.Add(box);
-                f.ShowDialog(this);
+                ShowSheet(f);
             }
         }
 

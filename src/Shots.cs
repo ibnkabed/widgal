@@ -72,18 +72,38 @@ namespace Widgal
                 });
             }
             device.style = keep;
-            shot("window", () =>
+            Action<string, Action<MainWindow>> view = (name, open) => shot(name, () =>
             {
                 using (var win = new MainWindow())
                 {
                     win.StartPosition = FormStartPosition.Manual; win.Location = new Point(-4000, -4000);
                     win.Show(); Application.DoEvents(); win.Reload(); Application.DoEvents();
+                    if (open != null) { open(win); Application.DoEvents(); }
                     var b = new Bitmap(win.Width, win.Height);
                     win.DrawToBitmap(b, new Rectangle(0, 0, win.Width, win.Height));
                     win.Hide();
                     return b;
                 }
             });
+            view("window", null);
+            Action<string, Action<MainWindow>> sheet = (name, open) => shot(name, () =>
+            {
+                Bitmap got = null;
+                MainWindow.Capture = f => { got = new Bitmap(f.Width, f.Height); f.DrawToBitmap(got, new Rectangle(0, 0, f.Width, f.Height)); };
+                try
+                {
+                    using (var win = new MainWindow())
+                    {
+                        win.StartPosition = FormStartPosition.Manual; win.Location = new Point(-4000, -4000);
+                        win.Show(); Application.DoEvents(); open(win); win.Hide();
+                    }
+                }
+                finally { MainWindow.Capture = null; }
+                if (got == null) throw new Exception("no sheet");
+                return got;
+            });
+            sheet("sheet-settings", w => w.ShowSettings());
+            sheet("sheet-iphone", w => w.ShowPhoneSetup());
             try { NetFlyout.Snapshot(Path.Combine(dir, "net-flyout.png")); log.AppendLine("ok   net-flyout"); }
             catch (Exception e) { log.AppendLine("FAIL net-flyout: " + e.Message); }
             log.AppendLine(log.ToString().Contains("FAIL") ? "FAILED" : "all made");

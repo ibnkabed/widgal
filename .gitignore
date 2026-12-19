@@ -7,3 +7,4 @@ provider/Microsoft.Windows.Widgets.winmd
 .guardian-*
 /backups/
 __pycache__/
+exports/

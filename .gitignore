@@ -1,0 +1,9 @@
+bin/
+provider/pkg/
+provider/Widgal.msix
+provider/Widgal.cer
+provider/Microsoft.Windows.Widgets.winmd
+# local tool files stay out of Git
+.guardian-*
+/backups/
+__pycache__/

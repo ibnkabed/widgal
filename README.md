@@ -8,6 +8,10 @@
   <a href="https://github.com/ibnkabed/widgal/releases/latest/download/Widgal.exe"><img src="https://img.shields.io/badge/Download-Widgal.exe-1E5BD8?style=for-the-badge&logo=windows&logoColor=white" alt="Download Widgal.exe"></a>
 </p>
 
+<p align="center"><a href="https://youtu.be/C_rkwVyTie8"><img src=".github/readme/demo.gif" width="760" alt="Widgal in one minute (watch on YouTube)"></a></p>
+
+<p align="center"><a href="https://youtu.be/C_rkwVyTie8">Watch the video on YouTube</a></p>
+
 <p align="center"><img src=".github/readme/card-device.png" width="330" alt="Device widget"> <img src=".github/readme/card-weather.png" width="260" alt="Weather widget"></p>
 
 Widgal is one small `Widgal.exe`: no installer, no account, nothing to set up. It starts with templates ready to use, and you pick what each one shows and where.

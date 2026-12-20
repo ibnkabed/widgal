@@ -28,8 +28,8 @@ jobs:
       - name: Build
         working-directory: mac
         run: |
-          xcodebuild -project Widgal.xcodeproj -scheme Widgal -configuration Release -derivedDataPath build/dd \
-            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build > build.log 2>&1 \
+          xcodebuild -project Widgal.xcodeproj -scheme Widgal -configuration Release -derivedDataPath build/dd -destination "generic/platform=macOS" \
+            ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build > build.log 2>&1 \
             || { grep -E "error:|BUILD FAILED" build.log | sort -u | head -80; exit 1; }
           tail -3 build.log
           mkdir -p dist && rm -rf dist/Widgal.app
@@ -41,7 +41,8 @@ jobs:
           codesign --verify --deep --strict --verbose=2 dist/Widgal.app
           codesign -d --entitlements - dist/Widgal.app/Contents/PlugIns/WidgalWidgets.appex | tee ent.txt
           grep -q app-sandbox ent.txt
-          lipo -archs dist/Widgal.app/Contents/MacOS/Widgal
+          lipo -archs dist/Widgal.app/Contents/MacOS/Widgal | tee archs.txt
+          grep -q x86_64 archs.txt && grep -q arm64 archs.txt
           dist/Widgal.app/Contents/MacOS/Widgal --selftest
           dist/Widgal.app/Contents/MacOS/Widgal --shots "$GITHUB_WORKSPACE/screens"
 
@@ -56,6 +57,11 @@ jobs:
           screencapture -x "$GITHUB_WORKSPACE/screens/mac-window.png"
           pluginkit -m -v -p com.apple.widgetkit-extension | tee plugins.txt || true
           grep -q io.github.ibnkabed.widgal.widgets plugins.txt && echo "widgets registered" || echo "::warning::the widget extension is not listed by pluginkit on this runner"
+          pkill -x Widgal || true
+          sleep 2
+          open /Applications/Widgal.app --args --show-settings
+          sleep 6
+          screencapture -x "$GITHUB_WORKSPACE/screens/mac-settings.png"
           pkill -x Widgal || true
 
       - name: Make the DMG

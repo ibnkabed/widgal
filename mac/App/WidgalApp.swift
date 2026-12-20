@@ -72,6 +72,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 NSApp.activate(ignoringOtherApps: true)
                 panelWindow = window
             }
+            if CommandLine.arguments.contains("--show-settings") {
+                AppActions.openSettings()
+            }
         }
     }
 }
@@ -106,7 +109,7 @@ enum SelfTest {
         return out["ok"] as? Bool == true ? 0 : 1
     }
 
-    /// Renders the panel and the widget faces with this Mac's real readings.
+    /// Renders the widget faces with this Mac's real readings (the panel and settings are real windows the runner shoots).
     static func shots(_ folder: URL) -> Int32 {
         _ = NSApplication.shared
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -138,10 +141,8 @@ enum SelfTest {
                   let png = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) else { failed += 1; return }
             do { try png.write(to: folder.appendingPathComponent(name)) } catch { failed += 1 }
         }
-        save(Panel(), "panel.png")
         save(DeviceWidgetFace(fields: model.device, large: true).frame(width: 329, height: 155).background(Theme.card), "widget-device.png")
         if let weather { save(WeatherWidgetFace(now: weather, note: "").frame(width: 155, height: 155).background(Theme.card), "widget-weather.png") }
-        save(SettingsView(), "settings.png")
         print("shots: \(failed == 0 ? "ok" : "\(failed) failed") in \(folder.path)")
         return failed == 0 ? 0 : 1
     }

@@ -1,0 +1,83 @@
+name: Mac
+
+# Widgal for Mac (Swift, in mac/): builds the menu bar app and its desktop widgets on a macOS runner, checks the build
+# (signature, --selftest reading this Mac, the widgets registered with macOS), renders its faces with --shots, opens it
+# as a user would and keeps screenshots and the DMG as artifacts.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["mac/**", ".github/workflows/mac.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Make the Xcode project
+        working-directory: mac
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build
+        working-directory: mac
+        run: |
+          xcodebuild -project Widgal.xcodeproj -scheme Widgal -configuration Release -derivedDataPath build/dd \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build > build.log 2>&1 \
+            || { grep -E "error:|BUILD FAILED" build.log | sort -u | head -80; exit 1; }
+          tail -3 build.log
+          mkdir -p dist && rm -rf dist/Widgal.app
+          ditto build/dd/Build/Products/Release/Widgal.app dist/Widgal.app
+
+      - name: Check the build
+        working-directory: mac
+        run: |
+          codesign --verify --deep --strict --verbose=2 dist/Widgal.app
+          codesign -d --entitlements - dist/Widgal.app/Contents/PlugIns/WidgalWidgets.appex | tee ent.txt
+          grep -q app-sandbox ent.txt
+          lipo -archs dist/Widgal.app/Contents/MacOS/Widgal
+          dist/Widgal.app/Contents/MacOS/Widgal --selftest
+          dist/Widgal.app/Contents/MacOS/Widgal --shots "$GITHUB_WORKSPACE/screens"
+
+      - name: Install it and open it, as a user would
+        working-directory: mac
+        run: |
+          ditto dist/Widgal.app /Applications/Widgal.app
+          open /Applications/Widgal.app --args --show-panel
+          sleep 12
+          pgrep -x Widgal
+          test -f "$HOME/Library/LaunchAgents/io.github.ibnkabed.widgal.plist"
+          screencapture -x "$GITHUB_WORKSPACE/screens/mac-window.png"
+          pluginkit -m -v -p com.apple.widgetkit-extension | tee plugins.txt || true
+          grep -q io.github.ibnkabed.widgal.widgets plugins.txt && echo "widgets registered" || echo "::warning::the widget extension is not listed by pluginkit on this runner"
+          pkill -x Widgal || true
+
+      - name: Make the DMG
+        working-directory: mac
+        run: |
+          rm -rf build/dmg && mkdir -p build/dmg
+          ditto dist/Widgal.app build/dmg/Widgal.app
+          ln -s /Applications build/dmg/Applications
+          hdiutil create -volname Widgal -srcfolder build/dmg -ov -format UDZO dist/Widgal-Mac.dmg
+          hdiutil verify dist/Widgal-Mac.dmg
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac-screens
+          path: screens
+          if-no-files-found: ignore
+
+      - name: Keep the DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: Widgal-Mac
+          path: mac/dist/Widgal-Mac.dmg
+          if-no-files-found: error

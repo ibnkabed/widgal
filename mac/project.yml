@@ -1,0 +1,67 @@
+# Widgal for Mac, as an XcodeGen project: `xcodegen generate` in mac/ writes Widgal.xcodeproj (not kept in Git).
+# Built only on a macOS runner by .github/workflows/mac.yml. Signed ad hoc ("-"): no Apple Developer Program, so users
+# take the Open Anyway step once.
+name: Widgal
+options:
+  bundleIdPrefix: io.github.ibnkabed
+  deploymentTarget:
+    macOS: "14.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+    ENABLE_HARDENED_RUNTIME: NO
+    ARCHS: "arm64 x86_64"
+    ONLY_ACTIVE_ARCH: NO
+targets:
+  Widgal:
+    type: application
+    platform: macOS
+    sources:
+      - App
+      - Shared
+    info:
+      path: build/Info-App.plist
+      properties:
+        CFBundleDisplayName: Widgal
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSUIElement: true
+        LSApplicationCategoryType: public.app-category.utilities
+        NSHumanReadableCopyright: Copyright (c) 2026 IbnKabed
+        NSLocationUsageDescription: Widgal shows the weather where your Mac is, unless you type a city in Settings.
+        NSLocationWhenInUseUsageDescription: Widgal shows the weather where your Mac is, unless you type a city in Settings.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.ibnkabed.widgal
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - target: WidgalWidgets
+        embed: true
+  WidgalWidgets:
+    type: app-extension
+    platform: macOS
+    sources:
+      - Widget
+      - Shared
+    info:
+      path: build/Info-Widgets.plist
+      properties:
+        CFBundleDisplayName: Widgal
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSHumanReadableCopyright: Copyright (c) 2026 IbnKabed
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: build/Widgets.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.ibnkabed.widgal.widgets

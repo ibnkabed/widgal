@@ -8,3 +8,7 @@ provider/Microsoft.Windows.Widgets.winmd
 /backups/
 __pycache__/
 exports/
+mac/build/
+mac/dist/
+mac/Widgal.xcodeproj/
+mac/build.log

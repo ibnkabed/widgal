@@ -2,10 +2,11 @@
 
 <h1 align="center">Widgal</h1>
 
-<p align="center"><b>Your PC at a glance: widgets on the desktop, the taskbar, the lock screen and your iPhone.</b></p>
+<p align="center"><b>Your PC or Mac at a glance: widgets on the desktop, the taskbar or menu bar, the lock screen and your iPhone.</b></p>
 
 <p align="center">
   <a href="https://github.com/ibnkabed/widgal/releases/latest/download/Widgal.exe"><img src="https://img.shields.io/badge/Download-Widgal.exe-1E5BD8?style=for-the-badge&logo=windows&logoColor=white" alt="Download Widgal.exe"></a>
+  <a href="https://github.com/ibnkabed/widgal/releases/latest/download/Widgal-Mac.dmg"><img src="https://img.shields.io/badge/Download-Mac-111111?style=for-the-badge&logo=apple&logoColor=white" alt="Download Widgal for Mac"></a>
 </p>
 
 <p align="center"><a href="https://youtu.be/C_rkwVyTie8"><img src=".github/readme/demo.gif" width="760" alt="Widgal in one minute (watch on YouTube)"></a></p>
@@ -40,15 +41,28 @@ Widgal is one small `Widgal.exe`: no installer, no account, nothing to set up. I
 
 Your numbers go from your PC to your own Cloudflare account and to your phone, nowhere else.
 
+## Widgal for Mac
+
+[Download Widgal-Mac.dmg](https://github.com/ibnkabed/widgal/releases/latest/download/Widgal-Mac.dmg), open it and drag **Widgal** to **Applications**. It needs macOS 14 Sonoma or later, on Apple silicon or Intel.
+
+Widgal is free and not signed with a paid Apple developer account, so the first time macOS says it can't check it: open **System Settings › Privacy & Security**, scroll down and press **Open Anyway** beside Widgal. You only do this once.
+
+- **Menu bar:** Widgal lives in the menu bar (no Dock icon) and shows the numbers you pick beside its icon: CPU, RAM, today's top download speed, the speed now, or the temperature. Click it for the panel: Device, Net with the last 10 minutes, Weather, your drives (eject them all at once) and a calculator.
+- **Desktop widgets:** right-click the desktop, choose **Edit Widgets** and add **Widgal Device** or **Widgal Weather**. To show another city's weather, right-click the widget and choose **Edit "Widgal Weather"**.
+- **Weather:** your Mac's location (macOS asks once) or a city you type in Settings.
+- **Open at login** is a switch in Settings.
+
+Left out on the Mac, because macOS has no place or reading for them: the lock screen widgets, the iPhone feed's setup (do it from Widgal on a PC), Speedtest, Bluetooth batteries and the GPU's memory (the Mac shows how busy the GPU is instead). Heat is macOS's own thermal state (Cool, Warm, Hot, Critical), since Macs give apps no temperature reading.
+
 <p align="center"><img src=".github/readme/window.png" width="380" alt="Widgal's window"></p>
 
 ## Needs
 
-Windows 11 (64-bit). The lock screen widgets need Windows 11 and Microsoft's free Windows App Runtime 1.8.
+Windows 11 (64-bit). The lock screen widgets need Windows 11 and Microsoft's free Windows App Runtime 1.8. On a Mac: macOS 14 Sonoma or later.
 
 ## Source
 
-This repository is the full source of `Widgal.exe`, in C# for the .NET Framework that ships with Windows: `src/` the program, `provider/` the lock screen widget provider, `worker/` the iPhone feed's Cloudflare Worker, `tools/make_art.py` the icons.
+This repository is the full source of `Widgal.exe`, in C# for the .NET Framework that ships with Windows: `src/` the program, `provider/` the lock screen widget provider, `worker/` the iPhone feed's Cloudflare Worker, `tools/make_art.py` the icons, `mac/` Widgal for Mac in Swift (SwiftUI and WidgetKit, built and tested on a GitHub macOS runner by `.github/workflows/mac.yml`).
 
 Build with the compiler Windows already has, nothing to install:
 

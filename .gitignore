@@ -12,3 +12,4 @@ mac/build/
 mac/dist/
 mac/Widgal.xcodeproj/
 mac/build.log
+/cloud-artifacts/

@@ -5,9 +5,6 @@ name: Mac
 # as a user would and keeps screenshots and the DMG as artifacts.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ["mac/**", ".github/workflows/mac.yml"]
 
 permissions:
   contents: read

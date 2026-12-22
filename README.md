@@ -4,14 +4,14 @@
 
 <p align="center"><b>Your PC or Mac at a glance: widgets on the desktop, the taskbar or menu bar, the lock screen and your iPhone.</b></p>
 
+<p align="center"><a href="https://youtu.be/C_rkwVyTie8"><img src=".github/readme/demo.gif" width="760" alt="Widgal in one minute (watch on YouTube)"></a></p>
+
+<p align="center"><a href="https://youtu.be/C_rkwVyTie8">Watch the video on YouTube</a></p>
+
 <p align="center">
   <a href="https://github.com/ibnkabed/widgal/releases/latest/download/Widgal.exe"><img src="https://img.shields.io/badge/Download-Widgal.exe-1E5BD8?style=for-the-badge&logo=windows&logoColor=white" alt="Download Widgal.exe"></a>
   <a href="https://github.com/ibnkabed/widgal/releases/latest/download/Widgal-Mac.dmg"><img src="https://img.shields.io/badge/Download-Mac-111111?style=for-the-badge&logo=apple&logoColor=white" alt="Download Widgal for Mac"></a>
 </p>
-
-<p align="center"><a href="https://youtu.be/C_rkwVyTie8"><img src=".github/readme/demo.gif" width="760" alt="Widgal in one minute (watch on YouTube)"></a></p>
-
-<p align="center"><a href="https://youtu.be/C_rkwVyTie8">Watch the video on YouTube</a></p>
 
 <p align="center"><img src=".github/readme/card-device.png" width="330" alt="Device widget"> <img src=".github/readme/card-weather.png" width="260" alt="Weather widget"></p>
 

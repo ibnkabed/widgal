@@ -32,7 +32,7 @@ sealed class FlyoutFocus
         owned = false; looks = outside = 0; front = System.IntPtr.Zero;
         GetAsyncKeyState(1); GetAsyncKeyState(2);   // forgets the presses before this moment
         watch.Stop(); watch.Start();
-        form.BeginInvoke((System.Action)(() => { if (form.Visible && !Inside(GetForegroundWindow())) Take(form.Handle); }));
+        form.BeginInvoke((System.Action)(() => { if (form.Visible && !Inside(GetForegroundWindow())) Take(); }));
     }
 
     bool Inside(System.IntPtr h) { return h == form.Handle || GetAncestor(h, 3) == form.Handle; }   // GA_ROOTOWNER: its own dialogs too
@@ -44,9 +44,9 @@ sealed class FlyoutFocus
         if (fg == System.IntPtr.Zero) return;
         looks++;
         if (looks <= 4 && ((GetAsyncKeyState(1) | GetAsyncKeyState(2)) & 1) != 0) looks = 5;
-        if (Inside(fg)) { owned = true; outside = 0; return; }
+        if (Inside(fg)) { if (!owned && fg == form.Handle) Keyboard(); owned = true; outside = 0; return; }
         if (keep != null && keep()) { outside = 0; return; }
-        if (looks <= 4) { Take(form.Handle); front = GetForegroundWindow(); return; }
+        if (looks <= 4) { Take(); front = GetForegroundWindow(); return; }
         if (!owned && fg == front) return;
         if (++outside < 2) return;
         if (log != null) log("window hidden: the focus went to " + ProgramOf(fg));
@@ -54,13 +54,27 @@ sealed class FlyoutFocus
         hide();
     }
 
-    // Windows may refuse the focus to a window shown by a second launch, so it joins the active window's input for the call.
-    static void Take(System.IntPtr h)
+    // Windows may refuse the focus to a window shown by a second launch: only then it joins the active window's input for the call.
+    void Take()
     {
-        uint fg = GetWindowThreadProcessId(GetForegroundWindow(), System.IntPtr.Zero), me = GetCurrentThreadId();
-        bool joined = fg != 0 && fg != me && AttachThreadInput(me, fg, true);
+        var h = form.Handle;
         BringWindowToTop(h); SetForegroundWindow(h);
-        if (joined) AttachThreadInput(me, fg, false);
+        if (GetForegroundWindow() != h)
+        {
+            uint fg = GetWindowThreadProcessId(GetForegroundWindow(), System.IntPtr.Zero), me = GetCurrentThreadId();
+            bool joined = fg != 0 && fg != me && AttachThreadInput(me, fg, true);
+            BringWindowToTop(h); SetForegroundWindow(h);
+            if (joined) AttachThreadInput(me, fg, false);
+        }
+        Keyboard();
+    }
+
+    // Leaving the other window's input takes the keyboard from every control here, so Escape and typing did nothing until a click.
+    void Keyboard()
+    {
+        if (GetForegroundWindow() != form.Handle || GetFocus() != System.IntPtr.Zero) return;
+        var c = form.ActiveControl;
+        SetFocus(c != null && c.CanFocus ? c.Handle : form.Handle);
     }
 
     static string ProgramOf(System.IntPtr h)
@@ -73,6 +87,8 @@ sealed class FlyoutFocus
 
     [System.Runtime.InteropServices.DllImport("user32.dll")] static extern System.IntPtr GetForegroundWindow();
     [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetForegroundWindow(System.IntPtr h);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern System.IntPtr GetFocus();
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern System.IntPtr SetFocus(System.IntPtr h);
     [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool BringWindowToTop(System.IntPtr h);
     [System.Runtime.InteropServices.DllImport("user32.dll")] static extern System.IntPtr GetAncestor(System.IntPtr h, uint flags);
     [System.Runtime.InteropServices.DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);

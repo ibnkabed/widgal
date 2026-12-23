@@ -212,7 +212,7 @@ namespace Widgal
             StartPosition = FormStartPosition.Manual;
             // A flyout beside the clock: no frame, not in the taskbar or Alt+Tab, hidden (kept) when it loses focus or on Escape.
             FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; TopMost = true; KeyPreview = true;
-            Deactivate += (a, b) => { if (!ToOwned(activating)) Hide(); };
+            new FlyoutFocus(this, Hide);   // its own dialogs (settings, log, delete) do not count as leaving
             KeyDown += (a, b) => { var c = ActiveControl as ComboBox; if (b.KeyCode == Keys.Escape && (c == null || !c.DroppedDown)) Hide(); };
             try { Icon = Program.AppIcon; } catch { }
 
@@ -384,21 +384,6 @@ namespace Widgal
             base.OnHandleCreated(e);
             int round = 2; // rounded corners, like the other flyouts
             try { DwmSetWindowAttribute(Handle, 33, ref round, 4); } catch { }
-        }
-
-        // The window taking focus from this one, read from WM_ACTIVATE before Deactivate fires:
-        // a dialog or message box it owns (settings, log, delete) must not hide it underneath.
-        IntPtr activating;
-        [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint cmd);
-        protected override void WndProc(ref Message m)
-        {
-            if (m.Msg == 0x0006 && ((long)m.WParam & 0xFFFF) == 0) activating = m.LParam; // WM_ACTIVATE, WA_INACTIVE
-            base.WndProc(ref m);
-        }
-        bool ToOwned(IntPtr h)
-        {
-            for (int i = 0; h != IntPtr.Zero && i < 20; i++) { h = GetWindow(h, 4); if (h == Handle) return true; } // GW_OWNER
-            return false;
         }
 
         // A picker loses a choice made before its handle exists, so the template is chosen again once the window shows.

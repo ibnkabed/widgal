@@ -1,0 +1,29 @@
+name: Windows
+
+# Runs the tests on a Windows machine, then opens the real window there and checks that it stays open when another
+# program takes the focus for a moment, and hides on Escape and on a click outside it (tools/flyout_check.py).
+on:
+  workflow_dispatch:
+  push:
+    branches: ["window-check*"]
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Widgal.exe
+        shell: pwsh
+        run: ./build.ps1
+      - name: The window opens, stays and hides
+        shell: pwsh
+        run: |
+          python -m pip install pillow
+          python tools/flyout_check.py Widgal "${{ runner.temp }}/window" -- bin/Widgal.exe --data "${{ runner.temp }}/data"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: window
+          path: ${{ runner.temp }}/window

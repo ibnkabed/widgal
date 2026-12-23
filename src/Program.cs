@@ -16,7 +16,7 @@ namespace Widgal
     // Copyright (c) 2026 IbnKabed. Licensed under the GNU General Public License v3.0 (see LICENSE).
     static class Program
     {
-        public const string Version = "1.0.0";
+        public const string Version = "1.0.1";
         public const string WakeName = "IbnKabed.Widgal.Show", MutexName = "IbnKabed.Widgal.Single";
         public static Host Host;
         [DllImport("kernel32.dll")] public static extern int GetCurrentThreadId();

@@ -22,6 +22,9 @@ jobs:
           brew install xcodegen
           xcodegen generate
 
+      - name: Number this build (CFBundleVersion = minutes since 2026)
+        run: python3 ci/version_guard.py number mac/build/Info-App.plist mac/build/Info-Widgets.plist
+
       - name: Build
         working-directory: mac
         run: |
@@ -31,6 +34,11 @@ jobs:
           tail -3 build.log
           mkdir -p dist && rm -rf dist/Widgal.app
           ditto build/dd/Build/Products/Release/Widgal.app dist/Widgal.app
+
+      - name: Check the version inside the app and its widgets
+        run: |
+          python3 ci/version_guard.py verify mac/dist/Widgal.app/Contents/Info.plist Mac
+          python3 ci/version_guard.py verify mac/dist/Widgal.app/Contents/PlugIns/WidgalWidgets.appex/Contents/Info.plist Mac
 
       - name: Check the build
         working-directory: mac

@@ -25,6 +25,13 @@ if (Test-Path "$here\assets\Widgal.ico") { $icon = @("/win32icon:$here\assets\Wi
 New-Item -ItemType Directory -Force "$here\bin" | Out-Null
 $exe = "$here\bin\Widgal.exe"
 $new = if ($Check) { Join-Path $env:TEMP "Widgal-check-$PID.exe" } else { "$here\bin\Widgal.new.exe" }
+if (-not $Check) {
+    # A changed source never gets the version of the last Release (skipped where Python or the Git history is missing).
+    if (Get-Command python -ErrorAction SilentlyContinue) {
+        python "$here\ci\version_guard.py" build Windows
+        if ($LASTEXITCODE -eq 1) { exit 1 }
+    }
+}
 $src = Get-ChildItem "$here\src\*.cs" | ForEach-Object FullName
 & $csc /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ $refs @res "/win32manifest:$here\src\Widgal.manifest" @icon "/out:$new" $src
 if ($LASTEXITCODE) { Remove-Item $new -ErrorAction SilentlyContinue; 'FAIL does not compile'; exit 1 }

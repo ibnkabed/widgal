@@ -1,0 +1,14 @@
+{
+  "Windows": {
+    "version": [
+      ["src/Program.cs", "const string Version = \"([^\"]+)\""]
+    ],
+    "paths": ["src", "assets", "worker", "provider", "build.ps1"]
+  },
+  "Mac": {
+    "version": [
+      ["mac/project.yml", "MARKETING_VERSION: \"([^\"]+)\""]
+    ],
+    "paths": ["mac"]
+  }
+}

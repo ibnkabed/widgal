@@ -22,6 +22,9 @@ user32.SetProcessDpiAwarenessContext(-4)                 # real pixels, on every
 sys.path.insert(0, str(Path(__file__).parent))
 from flyout_check import until, windows  # noqa: E402
 
+# The scale here changes without a new sign-in, and a program would keep the old one. This Windows compatibility setting
+# («use the DPI that's set for my main display when I open this program») gives it the scale of a user who signed in with it.
+os.environ["__COMPAT_LAYER"] = "PerProcessSystemDpiForceOn"
 STEPS = [100, 125, 150, 175, 200, 225, 250, 300, 350, 400, 450, 500]
 SCREENS = [(1920, 1080, 100), (1920, 1080, 125), (1920, 1080, 150), (1920, 1080, 175), (1366, 768, 125), (1366, 768, 150)]
 
@@ -72,6 +75,12 @@ def screen_to(width: int, height: int) -> None:
     print(f"screen {width}x{height}:", user32.ChangeDisplaySettingsW(mode, 0), flush=True)
 
 
+def owner(hwnd: int) -> int:
+    pid = wintypes.DWORD()
+    user32.GetWindowThreadProcessId(ctypes.c_ssize_t(hwnd), ctypes.byref(pid))
+    return pid.value
+
+
 def main() -> int:
     if not os.environ.get("CI"):
         raise SystemExit("This check changes the screen: it runs only on the cloud build.")
@@ -98,7 +107,7 @@ def main() -> int:
             hwnd = (windows(title) or [0])[0]
             user32.GetWindowRect(ctypes.c_ssize_t(hwnd), ctypes.byref(r))
             user32.SystemParametersInfoW(0x30, 0, ctypes.byref(area), 0)
-            real, got, tall = user32.GetDpiForSystem() / 96, r.right - r.left, r.bottom - r.top
+            got, tall = r.right - r.left, r.bottom - r.top
             room_w, room_h = area.right - area.left, area.bottom - area.top
             inside = r.left >= area.left - 1 and r.top >= area.top - 1 and r.right <= area.right + 1 and r.bottom <= area.bottom + 1
             zoom = min(1.0, room_h / (height * percent / 100)) if height else 1.0
@@ -108,9 +117,11 @@ def main() -> int:
             bad += not good
             print("ok  " if good else "FAIL", name, f"window {got}x{tall} at {r.left},{r.top}; room {room_w}x{room_h}; "
                   f"at 100% {got / percent * 100:.0f}x{tall / percent * 100:.0f}; inside {inside}; whole {whole}; "
-                  f"its DPI {user32.GetDpiForWindow(ctypes.c_ssize_t(hwnd))}, system {real:.2f}", flush=True)
-            ImageGrab.grab(bbox=(max(0, r.left - 20), max(0, r.top - 20), min(w, r.right + 20), h), all_screens=True).save(out / f"scale-{name}.png")
-        subprocess.run(["taskkill", "/T", "/F", "/PID", str(app.pid)], capture_output=True)
+                  f"its DPI {user32.GetDpiForWindow(ctypes.c_ssize_t(hwnd))}", flush=True)
+            ImageGrab.grab().save(out / f"scale-{name}.png")
+        for pid in {app.pid, *map(owner, windows(title))}:
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(pid)], capture_output=True)
+        until(lambda: not windows(title), 10)
         time.sleep(2)
     print(f"{tried} scales tried, {bad} failed")
     return 1 if bad or not tried else 0

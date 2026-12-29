@@ -69,6 +69,27 @@ jobs:
           screencapture -x "$GITHUB_WORKSPACE/screens/mac-settings.png"
           pkill -x Widgal || true
 
+      - name: Measure its windows, on this screen and on a short one
+        run: |
+          cat > "$RUNNER_TEMP/measure.swift" <<'EOF'
+          import CoreGraphics
+          import Foundation
+          let pid = Int(CommandLine.arguments[1])!, most = Double(CommandLine.arguments[2])!
+          let all = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as! [[String: Any]]
+          let heights = all.filter { $0["kCGWindowOwnerPID"] as? Int == pid }
+              .compactMap { ($0["kCGWindowBounds"] as? [String: Any])?["Height"] as? Double }.filter { $0 > 200 }
+          print(CommandLine.arguments[3], "heights", heights, "of", most)
+          exit(!heights.isEmpty && heights.max()! <= most ? 0 : 1)
+          EOF
+          swiftc -o "$RUNNER_TEMP/measure" "$RUNNER_TEMP/measure.swift"
+          for room in 740 550; do for part in panel settings; do
+            WIDGAL_ROOM=$room /Applications/Widgal.app/Contents/MacOS/Widgal --show-$part &
+            APP=$!
+            sleep 8
+            "$RUNNER_TEMP/measure" $APP $room "$part"
+            kill $APP; wait $APP || true
+          done; done
+
       - name: Make the DMG
         working-directory: mac
         run: |

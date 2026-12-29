@@ -3,9 +3,10 @@
 import AppKit
 import SwiftUI
 
-/// The height a window may take: a Mac set to larger text leaves less than the panel's own.
+/// The height a window may take: a Mac set to larger text leaves less than the panel's own (WIDGAL_ROOM: another room, for the build's check).
 @MainActor func fitting(_ height: CGFloat) -> CGFloat {
-    min(height, (NSScreen.main?.visibleFrame.height ?? height) - 28)
+    let room = ProcessInfo.processInfo.environment["WIDGAL_ROOM"].flatMap(Double.init).map { CGFloat($0) }
+    return min(height, (room ?? NSScreen.main?.visibleFrame.height ?? height) - 28)
 }
 
 struct Panel: View {

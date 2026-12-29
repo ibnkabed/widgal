@@ -27,7 +27,6 @@ jobs:
         shell: pwsh
         run: |
           python tools/scale_check.py Widgal 470x600 "${{ runner.temp }}/window" -- bin/Widgal.exe --data "${{ runner.temp }}/data"
-          python tools/setup_picture.py "${{ runner.temp }}/window" bin/Widgal.exe --data "${{ runner.temp }}/data"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

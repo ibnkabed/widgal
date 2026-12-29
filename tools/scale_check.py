@@ -104,6 +104,11 @@ def main() -> int:
         else:
             time.sleep(5)
             r, area = wintypes.RECT(), wintypes.RECT()
+            if not windows(title):                        # another program came in front and hid it: opened again, as a user would
+                print("     opened again", flush=True)
+                subprocess.Popen(command)
+                until(lambda: windows(title), 30)
+                time.sleep(1)
             hwnd = (windows(title) or [0])[0]
             user32.GetWindowRect(ctypes.c_ssize_t(hwnd), ctypes.byref(r))
             user32.SystemParametersInfoW(0x30, 0, ctypes.byref(area), 0)

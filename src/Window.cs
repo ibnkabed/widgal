@@ -263,8 +263,9 @@ namespace Widgal
             mid.Controls.Add(tree, 0, 2);
 
             // Settings
-            var right = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 16 };
-            for (int i = 0; i < 16; i++) right.RowStyles.Add(new RowStyle(i == 14 ? SizeType.Percent : SizeType.AutoSize, 100));
+            var right = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 1, RowCount = 16 };
+            right.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            for (int i = 0; i < 16; i++) right.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             int row = 0;
             right.Controls.Add(Head("Name"), 0, row++);
             name.Dock = DockStyle.Top; name.BackColor = Theme.Field; name.ForeColor = Theme.Fore; name.BorderStyle = BorderStyle.FixedSingle;
@@ -315,12 +316,23 @@ namespace Widgal
             phoneRow.Controls.Add(phoneLine);
             right.Controls.Add(phoneRow, 0, row++);
             right.Controls.Add(Head("Order"), 0, row++);
-            order.Dock = DockStyle.Fill; order.BackColor = Theme.Field; order.ForeColor = Theme.Fore; order.BorderStyle = BorderStyle.None; order.IntegralHeight = false;
+            order.Dock = DockStyle.Top; order.Height = S(120); order.BackColor = Theme.Field; order.ForeColor = Theme.Fore; order.BorderStyle = BorderStyle.None; order.IntegralHeight = false;
             var ob = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill };
             ob.Controls.Add(Btn("Up", (a, b) => MoveRow(-1)));
             ob.Controls.Add(Btn("Down", (a, b) => MoveRow(1)));
             right.Controls.Add(order, 0, row++);
             right.Controls.Add(ob, 0, row++);
+            var setup = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Margin = new Padding(0) };   // taller than the window: it scrolls
+            setup.Controls.Add(right);
+            Dark(setup, "DarkMode_Explorer");
+            // The wheel over a closed picker moves the page, never the choice.
+            foreach (var c in new[] { style, slot, phone, phoneStyle, phoneTheme, phoneAccent })
+                c.MouseWheel += (a, b) =>
+                {
+                    if (((ComboBox)a).DroppedDown) return;
+                    ((HandledMouseEventArgs)b).Handled = true;
+                    setup.AutoScrollPosition = new Point(0, -setup.AutoScrollPosition.Y - b.Delta);
+                };
 
             // Preview
             preview.Dock = DockStyle.Fill; preview.BackColor = Theme.Back;
@@ -331,7 +343,7 @@ namespace Widgal
                 Painter.Paint(b.Graphics, new Rectangle((preview.Width - w) / 2, 0, w, h), Cur, s);
             };
 
-            var shown = new Control[] { mid, right, preview };
+            var shown = new Control[] { mid, setup, preview };
             var heads = new[] { "Data", "Setup", "Preview" };
             var buttons = new Button[shown.Length];
             Action<int> open = at =>

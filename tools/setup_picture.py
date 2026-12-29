@@ -39,5 +39,13 @@ for w, h, p in ((1920, 1080, 100), (1920, 1080, 175), (1366, 768, 125)):
     u.PostMessageW(ctypes.c_ssize_t(button(hwnd, "Setup")), 0xF5, 0, 0)      # BM_CLICK
     time.sleep(2)
     ImageGrab.grab().save(f"{out}/setup-{w}-{p}.png")
+    r = s.wintypes.RECT()
+    u.GetWindowRect(ctypes.c_ssize_t(hwnd), ctypes.byref(r))
+    u.SetCursorPos((r.left + r.right) // 2, r.top + (r.bottom - r.top) * 38 // 100)      # over a label: the page scrolls
+    for _ in range(12):
+        u.mouse_event(0x800, 0, 0, ctypes.c_ulong(-120 & 0xFFFFFFFF), 0)
+        time.sleep(.05)
+    time.sleep(1)
+    ImageGrab.grab().save(f"{out}/setup-{w}-{p}-end.png")
     app.kill()
     time.sleep(2)

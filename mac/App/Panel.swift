@@ -3,6 +3,11 @@
 import AppKit
 import SwiftUI
 
+/// The height a window may take: a Mac set to larger text leaves less than the panel's own.
+@MainActor func fitting(_ height: CGFloat) -> CGFloat {
+    min(height, (NSScreen.main?.visibleFrame.height ?? height) - 28)
+}
+
 struct Panel: View {
     @ObservedObject var model = Model.shared
     @State private var ejectNote = ""
@@ -61,7 +66,7 @@ struct Panel: View {
             }
         }
         .padding(14)
-        .frame(width: 380, height: 640)
+        .frame(width: 380, height: fitting(640))
         .background(Theme.back)
         .environment(\.colorScheme, .dark)
     }
@@ -159,6 +164,6 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 420, height: 560)
+        .frame(width: 420, height: fitting(560))
     }
 }

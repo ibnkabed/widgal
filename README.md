@@ -73,6 +73,10 @@ pwsh -NoProfile -File build.ps1                                          # makes
 
 Tests: `Widgal.exe --test-phone out.txt`, `--test-net out.txt`, `--test-taskbar out.txt`, `--test-read out.txt` (reads this PC once), and `--shots <folder>` (renders the widgets and the window to PNG).
 
+## Support
+
+A problem or a question? Write on the [support page](https://ibnkabed-support.pages.dev/?app=widgal&lang=en), or choose Support in the app.
+
 ## License
 
 GPL-3.0-or-later (see `LICENSE` and `NOTICE`). Copyright (c) 2026 IbnKabed

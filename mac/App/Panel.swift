@@ -160,11 +160,12 @@ struct SettingsView: View {
                 Toggle("Open at login", isOn: $prefs.openAtLogin)
                 Text("Desktop widgets: right-click the desktop › Edit Widgets, then search for Widgal.")
                     .font(.footnote).foregroundStyle(.secondary)
+                Link("Support: report a problem or ask a question", destination: URL(string: "https://ibnkabed-support.pages.dev/?app=widgal&v=\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")&os=mac&lang=en")!)
                 Text("Widgal \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") · Copyright (c) 2026 IbnKabed · GPL-3.0")
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
-        .frame(width: 420, height: fitting(560))
+        .frame(width: 420, height: fitting(590))
     }
 }

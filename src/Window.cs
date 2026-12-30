@@ -91,7 +91,7 @@ namespace Widgal
 
         internal void ShowSettings()
         {
-            using (var f = Sheet("Settings", 380, 430))
+            using (var f = Sheet("Settings", 380, 456))
             {
                 var box = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 12, Padding = new Padding(S(12)) };
                 int row = 0;
@@ -125,7 +125,10 @@ namespace Widgal
                 lockRow.Controls.Add(Btn(LockScreen.Installed ? "Remove" : "Install", (a, b) => { lockLine.Text = LockScreen.Toggle(this); }));
                 lockRow.Controls.Add(lockLine);
                 box.Controls.Add(lockRow, 0, row++);
-                var about = new LinkLabel { Text = "Widgal " + Program.Version + " · Copyright (c) 2026 IbnKabed · GPL-3.0 · Source", AutoSize = true, LinkColor = Theme.Accent, ForeColor = Theme.Sub, Margin = new Padding(0, S(16), 0, 0) };
+                var support = new LinkLabel { Text = "Support: report a problem or ask a question", AutoSize = true, LinkColor = Theme.Accent, ForeColor = Theme.Sub, Margin = new Padding(0, S(16), 0, 0) };
+                support.LinkClicked += (a, b) => Program.Open("https://ibnkabed-support.pages.dev/?app=widgal&v=" + Program.Version + "&os=windows&lang=en");
+                box.Controls.Add(support, 0, row++);
+                var about = new LinkLabel { Text = "Widgal " + Program.Version + " · Copyright (c) 2026 IbnKabed · GPL-3.0 · Source", AutoSize = true, LinkColor = Theme.Accent, ForeColor = Theme.Sub, Margin = new Padding(0, S(6), 0, 0) };
                 about.LinkClicked += (a, b) => Program.Open("https://github.com/ibnkabed/widgal");
                 box.Controls.Add(about, 0, row++);
                 f.Controls.Add(box);

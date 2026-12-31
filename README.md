@@ -6,7 +6,7 @@
 
 <p align="center"><a href="https://youtu.be/C_rkwVyTie8"><img src=".github/readme/demo.gif" width="760" alt="Widgal in one minute (watch on YouTube)"></a></p>
 
-<p align="center"><a href="https://youtu.be/C_rkwVyTie8">Watch the video on YouTube</a></p>
+<p align="center"><a href="https://widgal.pages.dev">Website</a> · <a href="https://youtu.be/C_rkwVyTie8">Watch the video on YouTube</a></p>
 
 <p align="center">
   <a href="https://github.com/ibnkabed/widgal/releases/latest/download/Widgal.exe"><img src="https://img.shields.io/badge/Download-Widgal.exe-1E5BD8?style=for-the-badge&logo=windows&logoColor=white" alt="Download Widgal.exe"></a>
@@ -62,7 +62,7 @@ Windows 11 (64-bit). The lock screen widgets need Windows 11 and Microsoft's fre
 
 ## Source
 
-This repository is the full source of `Widgal.exe`, in C# for the .NET Framework that ships with Windows: `src/` the program, `provider/` the lock screen widget provider, `worker/` the iPhone feed's Cloudflare Worker, `tools/make_art.py` the icons, `mac/` Widgal for Mac in Swift (SwiftUI and WidgetKit, built and tested on a GitHub macOS runner by `.github/workflows/mac.yml`).
+This repository is the full source of `Widgal.exe`, in C# for the .NET Framework that ships with Windows: `src/` the program, `provider/` the lock screen widget provider, `worker/` the iPhone feed's Cloudflare Worker, `tools/make_art.py` the icons, `site/` the page at widgal.pages.dev, `mac/` Widgal for Mac in Swift (SwiftUI and WidgetKit, built and tested on a GitHub macOS runner by `.github/workflows/mac.yml`).
 
 Build with the compiler Windows already has, nothing to install:
 

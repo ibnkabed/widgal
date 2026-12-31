@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Widgal — your computer at a glance</title>
+<meta name="description" content="Free widgets for your PC or Mac: device, internet speed and weather on the desktop, the taskbar, the lock screen and your iPhone. أدوات مجانية تعرض حالة جهازك وسرعة الإنترنت والطقس على Windows وMac وiPhone.">
+<meta name="theme-color" content="#2fd6c3">
+<link rel="canonical" href="https://widgal.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://widgal.pages.dev/">
+<meta property="og:title" content="Widgal — your computer at a glance">
+<meta property="og:description" content="Free widgets for your PC or Mac: device, internet speed and weather on the desktop, the taskbar, the lock screen and your iPhone.">
+<meta property="og:image" content="https://widgal.pages.dev/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.png">
+<style>
+@font-face { font-family: Plex; src: url(fonts/IBMPlexSansArabic-Regular.ttf); font-weight: 400; font-display: swap; }
+@font-face { font-family: Plex; src: url(fonts/IBMPlexSansArabic-Bold.ttf); font-weight: 700; font-display: swap; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font: 17px/1.75 Plex, "Segoe UI", system-ui, sans-serif; overflow-x: hidden; }
+html[lang=ar] .en, html[lang=en] .ar { display: none !important; }
+img, video { max-width: 100%; height: auto; display: block; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 22px; }
+nav { display: flex; align-items: center; gap: 14px; padding: 16px 0; }
+nav > img { width: 40px; height: 40px; }
+nav b { flex: 1; font-size: 19px; }
+nav a { color: inherit; text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+nav .help, nav button { font: inherit; font-weight: 700; color: inherit; background: none; border-radius: 10px; padding: 4px 13px; min-height: 40px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+h1 { font-size: clamp(34px, 5.2vw, 58px); line-height: 1.22; margin: 0 0 16px; text-wrap: balance; }
+h2 { font-size: clamp(26px, 3.3vw, 36px); line-height: 1.35; margin: 0 0 10px; text-wrap: balance; }
+h3 { font-size: 20px; line-height: 1.5; margin: 0 0 6px; }
+p { margin: 0 0 12px; }
+.lead { font-size: 19px; max-width: 34em; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0 14px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; font-weight: 700; text-decoration: none; padding: 10px 22px; min-height: 46px; border-radius: 12px; }
+.small { font-size: 15px; }
+.feat { margin: 14px 0; padding-inline-start: 20px; }
+.feat li { margin-bottom: 9px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 26px; }
+.steps { padding-inline-start: 22px; margin: 14px 0 0; }
+.steps li { margin-bottom: 8px; }
+iframe { width: 100%; aspect-ratio: 16/9; border: 0; display: block; }
+summary { cursor: pointer; font-weight: 700; padding: 14px 0; }
+details p { margin: 0 0 16px; max-width: 46em; }
+footer { padding: 30px 0 50px; font-size: 14.5px; }
+footer p { margin: 5px 0; }
+body { background: #fff; color: #14181f; }
+:root { --ink: #14181f; --soft: #4d5663; --teal: #2fd6c3; --red: #ff3b4e; --yel: #ffd60a; }
+a { color: #0b6a60; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid #0b6a60; outline-offset: 3px; border-radius: 8px; }
+.lead, .small, .feat, details p, footer { color: var(--soft); } .feat b { color: var(--ink); }
+nav .help, nav button { border: 2.5px solid var(--ink); }
+.btn { background: var(--ink); color: #fff; border: 3px solid var(--ink); }
+.btn.alt { background: #fff; color: var(--ink); }
+.btn:hover { background: #0b6a60; border-color: #0b6a60; color: #fff; }
+.hero { display: grid; grid-template-columns: .92fr 1.08fr; gap: 46px; align-items: center; padding: 30px 0 70px; }
+.desk { direction: ltr; position: relative; aspect-ratio: 100/85; background: var(--teal); border: 5px solid var(--ink); border-radius: 26px; }
+.desk img { position: absolute; border-radius: 10px; }
+section { padding: 66px 0; border-top: 3px solid var(--ink); }
+.shape { display: grid; grid-template-columns: 270px 1fr; border: 4px solid var(--ink); border-radius: 22px; overflow: hidden; margin-top: 26px; }
+.tabs { display: flex; flex-direction: column; }
+.tabs button { font: inherit; font-weight: 700; text-align: start; padding: 13px 20px; min-height: 48px; flex: 1; background: #fff; color: var(--ink); border: 0; border-bottom: 2px solid var(--ink); cursor: pointer; }
+.tabs button:last-child { border-bottom: 0; }
+.tabs button:hover { background: #fff6c2; }
+.tabs button[aria-pressed=true] { background: var(--yel); }
+.stage { background: var(--red); display: grid; place-items: center; padding: 30px; height: 390px; border-inline-start: 4px solid var(--ink); }
+.stage img { display: none; border-radius: 12px; max-height: 330px; width: auto; }
+.stage img.on { display: block; }
+.where { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 26px; margin-top: 24px; }
+.where > div { border-top: 10px solid var(--teal); padding-top: 14px; color: var(--soft); font-size: 16px; }
+.where > div:nth-child(2) { border-color: var(--red); } .where > div:nth-child(3) { border-color: var(--yel); } .where > div:nth-child(4) { border-color: var(--ink); }
+.where h3 { color: var(--ink); }
+.show { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
+.phone { direction: ltr; background: var(--yel); border: 5px solid var(--ink); border-radius: 26px; padding: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.phone img { width: 100%; } .phone .w { grid-column: 1 / -1; }
+.win { background: var(--teal); border: 5px solid var(--ink); border-radius: 26px; padding: 30px 30px 0; overflow: hidden; }
+.win img { border-radius: 14px 14px 0 0; width: 100%; max-width: 400px; margin: 0 auto; }
+.two > div { border: 4px solid var(--ink); border-radius: 22px; padding: 26px; }
+.steps { color: var(--soft); }
+iframe { border: 5px solid var(--ink); border-radius: 26px; margin-top: 22px; }
+details { border-bottom: 2px solid var(--ink); }
+footer { border-top: 3px solid var(--ink); }
+@media (max-width: 860px) {
+  .shape { grid-template-columns: 1fr; } .stage { border-inline-start: 0; border-top: 4px solid var(--ink); height: 300px; padding: 20px; } .stage img { max-height: 255px; }
+  .tabs { flex-direction: row; flex-wrap: wrap; } .tabs button { flex: 1 1 33%; border-bottom: 0; text-align: center; padding: 8px; }
+  .where { grid-template-columns: 1fr 1fr; gap: 26px; }
+}
+@media (max-width: 860px) {
+  .hero, .show, .two { grid-template-columns: 1fr !important; }
+  nav .hide { display: none; }
+  nav { gap: 9px; } nav b { font-size: 16.5px; line-height: 1.35; }
+  nav .help span { display: none; }
+  section { padding: 48px 0 !important; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+<script>
+(function () {
+  var asked = new URLSearchParams(location.search).get("lang"), saved = null;
+  try { saved = localStorage.getItem("lang"); } catch (e) {}
+  window.setLang = function (l) {
+    document.documentElement.lang = l; document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
+    document.title = l === "ar" ? "Widgal — حالة جهازك في لمحة" : "Widgal — your computer at a glance";
+    try { localStorage.setItem("lang", l); } catch (e) {}
+  };
+  setLang((asked === "en" || asked === "ar") ? asked : saved || ((navigator.language || "en").toLowerCase().indexOf("ar") === 0 ? "ar" : "en"));
+})();
+</script>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <img src="img/icon.png" alt="">
+    <b>Widgal</b>
+    <a class="hide" href="#get"><span class="ar">التنزيل</span><span class="en">Download</span></a>
+    <a class="hide" href="https://github.com/ibnkabed/widgal">GitHub</a>
+    <a class="ar help" aria-label="الدعم الفني" href="https://ibnkabed-support.pages.dev/?app=widgal&amp;lang=ar" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3.2A8 8 0 1 1 21 12z"/><path d="M9 10h8M9 14h5"/></svg><span>الدعم الفني</span></a><a class="en help" aria-label="Support" href="https://ibnkabed-support.pages.dev/?app=widgal&amp;lang=en" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3.2A8 8 0 1 1 21 12z"/><path d="M9 10h8M9 14h5"/></svg><span>Support</span></a>
+    <button type="button" onclick="setLang(document.documentElement.lang === 'ar' ? 'en' : 'ar')"><span class="ar" lang="en">English</span><span class="en" lang="ar">العربية</span></button>
+  </nav>
+
+  <div class="hero">
+    <div>
+      <h1><span class="ar">حالة جهازك في لمحة</span><span class="en">Your computer at a glance</span></h1>
+      <p class="ar lead">أدوات صغيرة تعرض المعالج والذاكرة والحرارة وسرعة الإنترنت والطقس، على سطح المكتب وشريط المهام وشاشة القفل، وعلى iPhone أيضًا.</p><p class="en lead">Small widgets for your CPU, memory, heat, internet speed and weather. On the desktop, the taskbar, the lock screen, and your iPhone too.</p>
+      <div class="cta">
+        <a class="btn" href="https://github.com/ibnkabed/widgal/releases/latest/download/Widgal.exe"><span class="ar">تنزيل لـ Windows</span><span class="en">Download for Windows</span></a>
+        <a class="btn alt" href="https://github.com/ibnkabed/widgal/releases/latest/download/Widgal-Mac.dmg"><span class="ar">تنزيل لـ Mac</span><span class="en">Download for Mac</span></a>
+      </div>
+      <p class="ar small">مجاني ومفتوح المصدر، بلا حساب. واجهة البرنامج بالإنجليزية.</p><p class="en small">Free and open source, with no account.</p>
+    </div>
+    <div class="desk">
+      <img src="img/style-tiles.webp" width="664" height="400" alt="Device widget: CPU, RAM, GPU, heat, disk and uptime" style="left:4%;top:5%;width:56%">
+      <img src="img/card-weather.webp" width="520" height="400" alt="Weather widget" style="left:64%;top:5%;width:32%">
+      <img src="img/style-strip.webp" width="1300" height="128" alt="Device widget as a strip" style="left:4%;top:50%;width:56%">
+      <img src="img/net-flyout.webp" width="900" height="588" alt="Internet speed panel" style="left:4%;top:61%;width:48%">
+      <img src="img/card-calc.webp" width="520" height="660" alt="Calculator widget" style="left:64%;top:40%;width:32%">
+    </div>
+  </div>
+
+  <section>
+    <h2><span class="ar">الأرقام نفسها، بالشكل الذي يناسبك</span><span class="en">The same numbers, in the shape you like</span></h2>
+    <p class="ar lead">لكل أداة شكلها، تختاره وتسحبها إلى أي مكان على سطح المكتب.</p><p class="en lead">Each widget has its own shape. Pick one and drag it anywhere on the desktop.</p>
+    <div class="shape">
+      <div class="tabs"><button type="button" aria-pressed="true" data-s="0"><span class="ar">مربعات</span><span class="en">Tiles</span></button><button type="button" aria-pressed="false" data-s="1"><span class="ar">قائمة</span><span class="en">List</span></button><button type="button" aria-pressed="false" data-s="2"><span class="ar">رقم كبير</span><span class="en">Big number</span></button><button type="button" aria-pressed="false" data-s="3"><span class="ar">مضغوط</span><span class="en">Compact</span></button><button type="button" aria-pressed="false" data-s="4"><span class="ar">شريط</span><span class="en">Strip</span></button></div>
+      <div class="stage"><img class="on" src="img/style-tiles.webp" width="664" height="400" alt="Device widget: Tiles"><img class="" src="img/style-list.webp" width="600" height="453" alt="Device widget: List"><img class="" src="img/style-big.webp" width="600" height="467" alt="Device widget: Big number"><img class="" src="img/style-compact.webp" width="600" height="373" alt="Device widget: Compact"><img class="" src="img/style-strip.webp" width="1300" height="128" alt="Device widget: Strip"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="ar">أين تظهر</span><span class="en">Where it shows</span></h2>
+    <div class="where">
+      <div><h3><span class="ar">سطح المكتب</span><span class="en">Desktop</span></h3><span class="ar">بطاقات تسحبها إلى أي مكان. وعلى Mac من «تعديل الأدوات».</span><span class="en">Cards you drag anywhere. On a Mac, add them from Edit Widgets.</span></div>
+      <div><h3><span class="ar">شريط المهام</span><span class="en">Taskbar</span></h3><span class="ar">أدوات صغيرة بجانب الساعة، وفي شريط القوائم على Mac.</span><span class="en">Small widgets beside the clock, or in the menu bar on a Mac.</span></div>
+      <div><h3><span class="ar">شاشة القفل</span><span class="en">Lock screen</span></h3><span class="ar">على Windows 11، تثبّتها من الإعدادات وتزيلها متى شئت.</span><span class="en">On Windows 11. Install it from Settings, remove it any time.</span></div>
+      <div><h3>iPhone</h3><span class="ar">حتى ثمانية قوالب من كمبيوتر Windows على الشاشة الرئيسية.</span><span class="en">Up to eight templates from your Windows PC on the Home Screen.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="show">
+      <div class="win"><img class="" loading="lazy" src="img/window.webp" width="1374" height="1697" alt="Widgal window: choose what a template shows"></div>
+      <div>
+        <h2><span class="ar">تختار ما تعرضه كل أداة</span><span class="en">You choose what each widget shows</span></h2>
+        <ul class="ar feat"><li><b>الجهاز:</b> المعالج والذاكرة وذاكرة كرت الشاشة والحرارة والمساحة والبطارية وأكثر برنامج يستهلك الذاكرة.</li><li><b>الإنترنت:</b> أعلى سرعة تنزيل اليوم، تُقرأ من بطاقة الشبكة دون استهلاك بيانات. ولقياس السرعة زر Speedtest من Ookla.</li><li><b>الطقس:</b> في مكانك أو في مدينة تكتبها.</li><li><b>الأقراص:</b> أخرج أقراص USB كلها بأمان مرة واحدة.</li><li><b>حاسبة</b> صغيرة على سطح المكتب.</li></ul>
+<ul class="en feat"><li><b>Device:</b> CPU, RAM, GPU memory, heat, free space, battery, and the app using the most memory.</li><li><b>Net:</b> today’s top download speed, read from your network adapter with no traffic of its own. For a full test, press the Speedtest by Ookla button.</li><li><b>Weather:</b> where you are, or a city you type.</li><li><b>Drives:</b> eject all your USB drives safely at once.</li><li><b>Calculator:</b> a small one on the desktop.</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="show">
+      <div>
+        <h2><span class="ar">كمبيوترك على شاشة iPhone</span><span class="en">Your PC on your iPhone</span></h2>
+        <p class="ar lead">أداة للشاشة الرئيسية يبنيها لك Claude، وتتحدث وحدها.</p><p class="en lead">A Home Screen widget that Claude builds for you, and that refreshes by itself.</p>
+        <ol class="steps ar"><li>أنشئ حسابًا مجانيًا في Cloudflare، ورمز وصول من قالب <bdi>Edit Cloudflare Workers</bdi>.</li><li>ألصق الرمز في نافذة iPhone داخل Widgal واضغط <bdi>Set up</bdi>. لا يحتفظ Widgal بالرمز.</li><li>اختر القوالب التي تريدها على الجوال.</li><li>اضغط <bdi>Copy text for Claude</bdi> وألصق النص في تطبيق Claude على iPhone. تكفي الخطة المجانية.</li></ol>
+        <ol class="steps en"><li>Make a free Cloudflare account and an API token from the template Edit Cloudflare Workers.</li><li>Paste the token in Widgal’s iPhone window and press Set up. Widgal does not keep the token.</li><li>Pick the templates you want on the phone.</li><li>Press Copy text for Claude and paste it into the Claude app on your iPhone. The free plan is enough.</li></ol>
+        <p class="ar small">تنتقل أرقامك من كمبيوترك إلى حسابك في Cloudflare ثم إلى جوالك، ولا تذهب إلى مكان آخر.</p><p class="en small">Your numbers go from your PC to your own Cloudflare account and to your phone, nowhere else.</p>
+      </div>
+      <div class="phone"><img class="" loading="lazy" src="img/pc-small.webp" width="486" height="486" alt="iPhone widget: disk C at 88%"><img class="" loading="lazy" src="img/uptime-small.webp" width="486" height="486" alt="iPhone widget: PC uptime"><img class="w" loading="lazy" src="img/net-medium.webp" width="1026" height="486" alt="iPhone widget: download, upload and weather"></div>
+    </div>
+  </section>
+
+  <section id="get">
+    <h2><span class="ar">التنزيل</span><span class="en">Download</span></h2>
+    <div class="two">
+      <div>
+        <h3>Windows</h3>
+        <p class="ar small">Windows 11، ‏64 بت. ملف واحد بلا تثبيت.</p><p class="en small">Windows 11, 64-bit. One file, nothing to install.</p>
+        <a class="btn" href="https://github.com/ibnkabed/widgal/releases/latest/download/Widgal.exe"><span class="ar">تنزيل Widgal.exe</span><span class="en">Download Widgal.exe</span></a>
+        <ol class="steps ar"><li>افتح الملف بعد تنزيله.</li><li>إن ظهرت رسالة SmartScreen فاضغط «مزيد من المعلومات» ثم «تشغيل على أي حال».</li></ol>
+        <ol class="steps en"><li>Open the file after it downloads.</li><li>If SmartScreen shows a message, choose More info, then Run anyway.</li></ol>
+      </div>
+      <div>
+        <h3>Mac</h3>
+        <p class="ar small">macOS 14 أو أحدث، بمعالج Apple أو Intel.</p><p class="en small">macOS 14 or later, Apple silicon or Intel.</p>
+        <a class="btn" href="https://github.com/ibnkabed/widgal/releases/latest/download/Widgal-Mac.dmg"><span class="ar">تنزيل Widgal-Mac.dmg</span><span class="en">Download Widgal-Mac.dmg</span></a>
+        <ol class="steps ar"><li>افتح الملف واسحب Widgal إلى «التطبيقات»، ثم افتحه.</li><li>في المرة الأولى افتح «إعدادات النظام»، ثم «الخصوصية والأمن»، واضغط «فتح على أي حال».</li></ol>
+        <ol class="steps en"><li>Open it, drag Widgal to Applications, then open Widgal.</li><li>The first time, go to System Settings › Privacy &amp; Security and press Open Anyway.</li></ol>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="ar">شاهده في دقيقة</span><span class="en">See it in a minute</span></h2>
+    <iframe src="https://www.youtube-nocookie.com/embed/C_rkwVyTie8" title="Widgal in one minute" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+  </section>
+
+  <section>
+    <h2><span class="ar">أسئلة</span><span class="en">Questions</span></h2>
+    <div class="ar">
+<details><summary>هل يرسل Widgal بيانات جهازي؟</summary><p>لا. تبقى القراءات في جهازك. وإن أعددت أداة iPhone فإنها تمر بحسابك أنت في Cloudflare. أما الطقس فيُطلب من خدمة طقس بحسب مكانك أو المدينة التي تكتبها.</p></details>
+<details><summary>لماذا يحذّرني Windows أو Mac عند فتحه؟</summary><p>لأن البرنامج مجاني وغير موقّع بشهادة مدفوعة. مصدره كاملًا منشور على GitHub لمن يريد فحصه.</p></details>
+<details><summary>ما الذي لا تجده في نسخة Mac؟</summary><p>أدوات شاشة القفل، وإعداد أداة iPhone، وSpeedtest، وبطاريات أجهزة Bluetooth، وذاكرة كرت الشاشة. ويعرض Mac الحرارة وصفًا لا رقمًا.</p></details>
+<details><summary>هل يعمل على Windows 10؟</summary><p>صُنع لـ Windows 11، ولا نضمن عمله على Windows 10.</p></details>
+</div>
+<div class="en">
+<details><summary>Does Widgal send my computer’s data anywhere?</summary><p>No. The readings stay on your computer. If you set up the iPhone widget, they pass through your own Cloudflare account. The weather is requested from a weather service for your place or the city you type.</p></details>
+<details><summary>Why does Windows or my Mac warn me when I open it?</summary><p>Widgal is free and not signed with a paid certificate. Its full source is on GitHub for anyone to check.</p></details>
+<details><summary>What is missing on the Mac?</summary><p>The lock screen widgets, the iPhone widget’s setup, Speedtest, Bluetooth batteries and GPU memory. The Mac shows heat as a word, not a number.</p></details>
+<details><summary>Does it run on Windows 10?</summary><p>It is made for Windows 11, and we can’t promise it works on Windows 10.</p></details>
+</div>
+  </section>
+
+  <footer>
+    <p><a href="https://github.com/ibnkabed/widgal"><span class="ar">المصدر على GitHub</span><span class="en">Source on GitHub</span></a> · <a class="ar" href="https://ibnkabed-support.pages.dev/?app=widgal&amp;lang=ar" target="_blank" rel="noopener">الدعم الفني</a><a class="en" href="https://ibnkabed-support.pages.dev/?app=widgal&amp;lang=en" target="_blank" rel="noopener">Support</a> · <a href="https://ibnkabed.github.io"><span class="ar">تطبيقات أخرى</span><span class="en">More apps</span></a></p>
+    <p class="ar">برنامج حر برخصة GPL-3.0. الأسماء Windows وMac وiPhone وCloudflare وClaude وSpeedtest علامات لأصحابها، ولا صلة لـ Widgal بهم.</p><p class="en">Free software under the GPL-3.0 license. Windows, Mac, iPhone, Cloudflare, Claude and Speedtest are trademarks of their owners; Widgal is not affiliated with them.</p>
+    <p><bdi dir="ltr">Copyright (c) 2026 IbnKabed</bdi></p>
+  </footer>
+</div>
+<script>
+document.querySelectorAll(".tabs button").forEach(function (b) {
+  b.addEventListener("click", function () {
+    document.querySelectorAll(".tabs button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+    document.querySelectorAll(".stage img").forEach(function (m, i) { m.classList.toggle("on", i === +b.dataset.s); });
+  });
+});
+</script>
+</body>
+</html>

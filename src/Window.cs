@@ -129,7 +129,7 @@ namespace Widgal
                 support.LinkClicked += (a, b) => Program.Open("https://ibnkabed-support.pages.dev/?app=widgal&v=" + Program.Version + "&os=windows&lang=en");
                 box.Controls.Add(support, 0, row++);
                 var about = new LinkLabel { Text = "Widgal " + Program.Version + " · Copyright (c) 2026 IbnKabed · GPL-3.0 · Source", AutoSize = true, LinkColor = Theme.Accent, ForeColor = Theme.Sub, Margin = new Padding(0, S(6), 0, 0) };
-                about.LinkClicked += (a, b) => Program.Open("https://github.com/ibnkabed/widgal");
+                about.LinkClicked += (a, b) => Program.Open("https://github.com/ibnkabed/widgal-desktop");
                 box.Controls.Add(about, 0, row++);
                 f.Controls.Add(box);
                 ShowSheet(f);
